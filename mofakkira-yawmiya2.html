@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مفكرة يومية قابلة للطبع A5 / A4</title>
+<meta name="description" content="صمّم مفكرتك بحجم A5 أو A4 واطبعها مطوية: صفحة لكل يوم أو أسبوع في صفحتين، مهام وملاحظات وجدول ساعات.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="مفكرة يومية قابلة للطبع A5">
+<meta property="og:description" content="اختر تاريخ البداية وعدد الأيام وصورة الغلاف، ثم احفظها PDF أو اطبعها مطوية.">
+<meta property="og:image" content="https://USERNAME.github.io/REPO/mofakkira-facebook.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://USERNAME.github.io/REPO/mofakkira-yawmiya.html">
+<meta property="og:locale" content="ar_AR">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--ink:#1f2a37;--paper:#fbfaf7;--bar:#e9e5dc;--acc:#0f766e;--line:#cfc8b8}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,sans-serif;background:var(--bar);color:var(--ink)}
+#ui{background:var(--paper);border-bottom:2px solid var(--line);padding:14px 14px 10px}
+h1{font-size:1.25rem;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:3px;font-size:.85rem}
+input,select{font:inherit;padding:7px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);min-width:0}
+input[type=color]{padding:2px;height:36px}
+input[type=checkbox]{width:18px;height:18px}
+.chk{flex-direction:row;align-items:center;gap:8px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+button{font:inherit;padding:9px 16px;border:0;border-radius:6px;background:var(--acc);color:#fff;cursor:pointer}
+button.alt{background:#fff;color:var(--acc);border:1px solid var(--acc)}
+#info{font-size:.82rem;color:#555;flex:1;min-width:200px}
+#out{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;padding:14px;zoom:.5}
+@media(min-width:900px){#out{zoom:.7}}
+.page{position:relative;width:var(--pw,148mm);height:var(--ph,210mm);background:#fff;overflow:hidden;flex:none}
+.side{position:relative;display:flex;direction:ltr;width:calc(var(--pw,148mm)*2);height:var(--ph,210mm);background:#fff;box-shadow:0 1px 6px #0003;flex:none}
+.side .page{box-shadow:none}
+.side::before,.side::after{content:"";position:absolute;left:var(--pw,148mm);width:0;border-left:.25mm dashed #aaa;height:3mm;z-index:3}
+.side::before{top:0}.side::after{bottom:0}
+.single{box-shadow:0 1px 6px #0003}
+
+/* الغلاف */
+.cover .cin{position:absolute;left:0;top:0;width:148mm;height:210mm;transform:scale(var(--k,1));transform-origin:0 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.cover img{position:absolute;inset:0;width:100%;height:100%}
+.cover .t{position:relative;margin:0 0 6mm;padding:5mm 6mm;text-align:center;width:calc(100% - 20mm);color:#fff;border-radius:2mm}
+.info{position:relative;margin:0 0 12mm;width:calc(100% - 20mm);background:rgba(255,255,255,.95);color:#1f2a37;border-radius:2mm;padding:2mm 5mm;font-size:4.2mm}
+.info div{display:flex;gap:2mm;align-items:flex-end;margin:3.2mm 0}
+.info i{font-style:normal;font-weight:bold;white-space:nowrap}
+.info u{flex:1;min-height:5.5mm;border-bottom:.3mm dotted #666;text-decoration:none;padding:0 1mm}
+.cover .t b{display:block;font-size:9mm;line-height:1.3}
+.cover .t span{display:block;font-size:4.5mm;margin-top:1.5mm;opacity:.95}
+
+/* صفحات المفكرة */
+.pc{position:absolute;left:0;top:0;width:148mm;height:210mm;transform:scale(var(--k,1));transform-origin:0 0;padding:var(--m,8mm);padding-bottom:calc(var(--m,8mm) + 4mm);display:flex;flex-direction:column;direction:rtl;font-size:3.6mm;color:#1f2a37}
+.pn{position:absolute;bottom:3mm;left:0;right:0;text-align:center;font-size:3.2mm;color:#777;font-family:sans-serif}
+.dh{display:flex;align-items:center;gap:5mm;background:var(--cc);color:#fff;border-radius:2.5mm;padding:3mm 5mm}
+.dn{font-size:15mm;font-weight:bold;line-height:1;font-family:sans-serif}
+.dm{display:flex;flex-direction:column;line-height:1.35}
+.dm b{font-size:6.5mm}
+.dm span{font-size:4.2mm}
+.dm small{font-size:3.2mm;opacity:.9}
+.sec{margin-top:3.5mm}
+.st{font-weight:bold;color:var(--cc);border-bottom:.45mm solid var(--cc);padding-bottom:.8mm;margin-bottom:1mm;font-size:4.2mm}
+.up{display:grid;grid-template-columns:1fr;gap:4mm}
+.up.two{grid-template-columns:1fr 1fr}
+.col{display:flex;flex-direction:column}
+.tr{display:flex;align-items:center;height:8mm;border-bottom:.2mm solid var(--lc)}
+.tr i{width:4.2mm;height:4.2mm;border:.4mm solid var(--cc);border-radius:1mm;margin-inline-end:3mm;flex:none}
+.hr{flex:1;min-height:4.5mm;display:flex;align-items:flex-end;border-bottom:.2mm solid var(--lc);font-size:3.2mm;color:#555;font-family:sans-serif}
+.nt{flex:1;display:flex;flex-direction:column;min-height:0;margin-top:3.5mm}
+.nl{flex:1;background-image:linear-gradient(to bottom,transparent calc(var(--ls) - .25mm),var(--lc) calc(var(--ls) - .25mm));background-size:100% var(--ls);background-repeat:repeat-y}
+.wk{display:flex;justify-content:space-between;align-items:center;font-size:4mm;font-weight:bold;color:var(--cc);padding-bottom:1mm}
+.wd{flex:1;display:flex;flex-direction:column;margin-top:2.2mm;border:.3mm solid var(--cc);border-radius:2mm;overflow:hidden;min-height:0}
+.wh{background:var(--cc);color:#fff;padding:1.2mm 3mm;display:flex;justify-content:space-between;align-items:center;font-size:3.8mm}
+.wh small{font-size:3mm;opacity:.9}
+.wb{flex:1;background-image:linear-gradient(to bottom,transparent calc(var(--ls) - .25mm),var(--lc) calc(var(--ls) - .25mm));background-size:100% var(--ls);background-repeat:repeat-y}
+.hint{font-size:.78rem;color:#7a5b00;background:#fff6dc;border:1px solid #ecd9a0;border-radius:6px;padding:6px 9px;margin-top:10px}
+@media print{
+ body{background:#fff}
+ #ui,.hint{display:none}
+ #out{display:block;padding:0;zoom:1;gap:0}
+ .side,.page,.single{box-shadow:none;break-after:page;page-break-after:always}
+ #out>*:last-child{break-after:auto;page-break-after:auto}
+}
+</style>
+<style id="pg">@page{size:297mm 210mm;margin:0}</style>
+</head>
+<body>
+<div id="ui">
+ <h1>مفكرة قابلة للطبع (A5 / A4)</h1>
+ <div class="grid">
+  <label>تاريخ البداية<input id="sd" type="date"></label>
+  <label>نوع الصفحات
+   <select id="kind">
+    <option value="day">صفحة لكل يوم</option>
+    <option value="week">أسبوع في صفحتين</option>
+   </select></label>
+  <label>العدد (أيام أو أسابيع)<input id="cnt" type="number" min="1" max="300" value="60"></label>
+  <label>بداية الأسبوع (للأسبوعي)
+   <select id="ws"><option value="6">السبت</option><option value="0">الأحد</option><option value="1">الاثنين</option></select></label>
+  <label>تخطّي أيام (لليومي)
+   <select id="skip"><option value="none">لا تخطّي</option><option value="5">الجمعة</option><option value="56">الجمعة والسبت</option></select></label>
+  <label>أسماء الأشهر
+   <select id="mn"><option value="dz">جزائرية (جانفي، فيفري…)</option><option value="ar">عربية (يناير، فبراير…)</option></select></label>
+  <label>عدد خانات المهام (لليومي)<input id="tn" type="number" min="3" max="14" value="9"></label>
+  <label>مقاس الأسطر (مم)<input id="s" type="number" min="5" max="12" step="0.5" value="7"></label>
+  <label>الهامش (مم)<input id="m" type="number" min="0" max="25" step="1" value="8"></label>
+  <label>لون الخطوط<input id="c" type="color" value="#b9c6d3"></label>
+  <label>صورة الغلاف<input id="img" type="file" accept="image/*"></label>
+  <label>عنوان الغلاف<input id="title" type="text" value="مفكرة"></label>
+  <label>عنوان فرعي<input id="sub" type="text" placeholder="السنة / الاسم"></label>
+  <label>لون الغلاف واللون الأساسي<input id="cc" type="color" value="#0f766e"></label>
+  <label>حجم الصفحة
+   <select id="psz"><option value="a5">A5 (الافتراضي)</option><option value="a4">A4</option></select></label>
+  <label>طريقة الطباعة
+   <select id="mode">
+    <option value="booklet">كراسة مطوية (ورقة بضعف المقاس، صفحتان في الورقة)</option>
+    <option value="single">صفحات منفردة (بحجم الصفحة المختار)</option>
+   </select></label>
+  <label>اتجاه التجليد
+   <select id="dir"><option value="rtl">عربي (الكعب يمين)</option><option value="ltr">لاتيني (الكعب يسار)</option></select></label>
+  <label>الاسم<input id="nm" type="text"></label>
+  <label>اللقب<input id="ln" type="text"></label>
+  <label>العنوان<input id="ad" type="text"></label>
+  <label>رقم الهاتف<input id="ph" type="text" inputmode="tel"></label>
+  <label>مكان بطاقة المعلومات
+   <select id="ipos"><option value="front">الغلاف الأمامي</option><option value="back">الغلاف الخلفي</option></select></label>
+  <label class="chk"><input id="hij" type="checkbox">إظهار التاريخ الهجري</label>
+  <label class="chk"><input id="hrs" type="checkbox">جدول الساعات (لليومي)</label>
+  <label class="chk"><input id="showi" type="checkbox" checked>إظهار بطاقة المعلومات</label>
+  <label class="chk"><input id="num" type="checkbox" checked>ترقيم الصفحات</label>
+  <label class="chk"><input id="showt" type="checkbox" checked>إظهار العنوان فوق الصورة</label>
+ </div>
+ <div class="btns">
+  <button id="print">طباعة / حفظ PDF</button>
+  <button class="alt" id="refresh">تحديث المعاينة</button>
+  <div id="info"></div>
+ </div>
+ <div class="hint">للحفظ: اختر «حفظ كـ PDF» في نافذة الطباعة. في الطباعة على الوجهين اختر «القلب على الحافة القصيرة». اجعل الهوامش «بدون» والمقياس 100%. التاريخ الهجري تقريبي وقد يختلف بيوم.</div>
+</div>
+<div id="out"></div>
+<script>
+const $=id=>document.getElementById(id);
+const WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const MDZ=['جانفي','فيفري','مارس','أفريل','ماي','جوان','جويلية','أوت','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const MAR=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+let cover='';
+(function(){const t=new Date();$('sd').value=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')})();
+$('img').onchange=e=>{const f=e.target.files[0];if(!f){cover='';build();return}const r=new FileReader();r.onload=()=>{cover=r.result;build()};r.readAsDataURL(f)};
+function esc(s){return s.replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]))}
+function months(){return $('mn').value==='ar'?MAR:MDZ}
+function startDate(){const v=$('sd').value;const d=v?new Date(v+'T00:00:00'):new Date();d.setHours(0,0,0,0);return d}
+function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
+function hijri(d){if(!$('hij').checked)return '';try{return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'}).format(d)}catch(e){return ''}}
+function fmt(d){return `${d.getDate()} ${months()[d.getMonth()]} ${d.getFullYear()}`}
+function pn(n){return $('num').checked&&n?`<div class="pn">${n}</div>`:''}
+function notesBlock(title){return `<div class="nt"><div class="st">${title}</div><div class="nl"></div></div>`}
+
+function dayPage(d,n){
+ const h=hijri(d),tn=Math.max(3,Math.min(14,+$('tn').value||9));
+ let tasks='';for(let i=0;i<tn;i++)tasks+='<div class="tr"><i></i></div>';
+ let hours='';
+ if($('hrs').checked){for(let h2=6;h2<=20;h2++)hours+=`<div class="hr">${h2}:00</div>`}
+ const up=$('hrs').checked
+  ?`<div class="up two"><div class="col"><div class="st">المهام</div>${tasks}</div><div class="col"><div class="st">الجدول</div>${hours}</div></div>`
+  :`<div class="up"><div class="col"><div class="st">المهام</div>${tasks}</div></div>`;
+ return `<div class="page"><div class="pc">
+  <div class="dh"><div class="dn">${d.getDate()}</div><div class="dm"><b>${WD[d.getDay()]}</b><span>${months()[d.getMonth()]} ${d.getFullYear()}</span>${h?`<small>${h}</small>`:''}</div></div>
+  <div class="sec">${up}</div>
+  ${notesBlock('ملاحظات')}
+ ${pn(n)}</div></div>`;
+}
+function weekHead(ws){
+ const e=addDays(ws,6);
+ return `<div class="wk"><span>الأسبوع</span><span>${fmt(ws)} ← ${fmt(e)}</span></div>`;
+}
+function dayBox(d){
+ const h=hijri(d);
+ return `<div class="wd"><div class="wh"><b>${WD[d.getDay()]}</b><span>${d.getDate()} ${months()[d.getMonth()]}${h?` <small>· ${h}</small>`:''}</span></div><div class="wb"></div></div>`;
+}
+function weekA(ws,n){
+ let b='';for(let i=0;i<4;i++)b+=dayBox(addDays(ws,i));
+ return `<div class="page"><div class="pc">${weekHead(ws)}${b}${pn(n)}</div></div>`;
+}
+function weekB(ws,n){
+ let b='';for(let i=4;i<7;i++)b+=dayBox(addDays(ws,i));
+ b+=`<div class="wd"><div class="wh"><b>ملاحظات الأسبوع</b></div><div class="wb"></div></div>`;
+ return `<div class="page"><div class="pc">${weekHead(ws)}${b}${pn(n)}</div></div>`;
+}
+function notesPage(n){return `<div class="page"><div class="pc">${notesBlock('ملاحظات')}${pn(n)}</div></div>`}
+
+function innerList(){
+ const cnt=Math.max(1,Math.min(300,parseInt($('cnt').value)||1));
+ const list=[];
+ if($('kind').value==='week'){
+  const sd=startDate(),ws=+$('ws').value;
+  const first=addDays(sd,-((sd.getDay()-ws+7)%7));
+  for(let i=0;i<cnt;i++){const w=addDays(first,7*i);list.push(n=>weekA(w,n),n=>weekB(w,n))}
+ }else{
+  const sk=$('skip').value,skipSet=sk==='none'?[]:(sk==='5'?[5]:[5,6]);
+  let d=startDate(),k=0,guard=0;
+  while(k<cnt&&guard++<2000){
+   if(!skipSet.includes(d.getDay())){const dd=new Date(d);list.push(n=>dayPage(dd,n));k++}
+   d=addDays(d,1);
+  }
+ }
+ return list;
+}
+
+function info(pos){
+ if(!$('showi').checked||$('ipos').value!==pos)return '';
+ const f=[['الاسم','nm'],['اللقب','ln'],['العنوان','ad'],['الهاتف','ph']];
+ return `<div class="info">${f.map(([l,id])=>`<div><i>${l}:</i><u>${esc($(id).value.trim())}</u></div>`).join('')}</div>`;
+}
+function front(){
+ const cc=$('cc').value,tt=$('title').value.trim(),st=$('sub').value.trim();
+ const img=cover?`<img src="${cover}" alt="" style="object-fit:cover">`:'';
+ const box=($('showt').checked||!cover)&&(tt||st)?`<div class="t" style="background:${cover?cc+'d9':'transparent'}"><b>${esc(tt)}</b>${st?`<span>${esc(st)}</span>`:''}</div>`:'';
+ return `<div class="page cover" style="background:${cc}">${img}<div class="cin">${box}${info('front')}</div></div>`;
+}
+function back(){return `<div class="page cover" style="background:${$('cc').value}"><div class="cin">${info('back')}</div></div>`}
+
+function build(){
+ const out=$('out');
+ out.style.setProperty('--cc',$('cc').value);
+ out.style.setProperty('--lc',$('c').value);
+ out.style.setProperty('--ls',(+$('s').value||7)+'mm');
+ out.style.setProperty('--m',(+$('m').value||0)+'mm');
+ const a4=$('psz').value==='a4',PW=a4?210:148,PH=a4?297:210,PN=a4?'A4':'A5',SN=a4?'A3':'A4';
+ out.style.setProperty('--pw',PW+'mm');out.style.setProperty('--ph',PH+'mm');out.style.setProperty('--k',a4?1.41421:1);
+ const list=innerList(),innerN=list.length;
+ const total=innerN+2,N=Math.ceil(total/4)*4,mode=$('mode').value,rtl=$('dir').value==='rtl';
+ const pages=[front()];
+ list.forEach((fn,i)=>pages.push(fn(i+1)));
+ for(let i=total;i<N;i++)pages.push(notesPage(''));
+ pages.push(back());
+ let html='';
+ if(mode==='single'){
+  $('pg').textContent=`@page{size:${PW}mm ${PH}mm;margin:0}`;
+  pages.forEach(p=>html+=p.replace('class="page','class="page single'));
+  $('info').textContent=`${N} صفحة ${PN} (الغلاف والخلفية مشمولان).`;
+ }else{
+  $('pg').textContent=`@page{size:${PW*2}mm ${PH}mm;margin:0}`;
+  for(let i=0;i<N/4;i++){
+   const fa=rtl?[2*i,N-1-2*i]:[N-1-2*i,2*i];
+   const fb=rtl?[N-2-2*i,2*i+1]:[2*i+1,N-2-2*i];
+   html+=`<div class="side">${pages[fa[0]]}${pages[fa[1]]}</div><div class="side">${pages[fb[0]]}${pages[fb[1]]}</div>`;
+  }
+  $('info').textContent=`${N/4} ورقة ${SN} (${N/2} وجهًا). اطبعها على الوجهين ثم اطوِها من المنتصف.`+(N>total?` أُضيفت ${N-total} صفحة ملاحظات لإكمال مضاعف الأربعة.`:'');
+ }
+ out.innerHTML=html;
+}
+document.querySelectorAll('#ui input:not([type=file]),#ui select').forEach(e=>e.addEventListener('input',build));
+$('refresh').onclick=build;
+$('print').onclick=()=>{build();setTimeout(()=>window.print(),150)};
+build();
+</script>
+</body>
+</html>
