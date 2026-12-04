@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>  
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -27,6 +27,7 @@ h1{font-size:1.25rem;margin:0 0 10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 label{display:flex;flex-direction:column;gap:3px;font-size:.85rem}
 input,select{font:inherit;padding:7px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);min-width:0}
+input:disabled{background:#eee;color:#888}
 input[type=color]{padding:2px;height:36px}
 input[type=checkbox]{width:18px;height:18px}
 .chk{flex-direction:row;align-items:center;gap:8px}
@@ -94,6 +95,7 @@ button.alt{background:#fff;color:var(--acc);border:1px solid var(--acc)}
  <h1>مفكرة قابلة للطبع (A5 / A4)</h1>
  <div class="grid">
   <label>تاريخ البداية<input id="sd" type="date"></label>
+  <label>تاريخ النهاية (اختياري)<input id="ed" type="date"></label>
   <label>نوع الصفحات
    <select id="kind">
     <option value="day">صفحة لكل يوم</option>
@@ -138,9 +140,10 @@ button.alt{background:#fff;color:var(--acc);border:1px solid var(--acc)}
  <div class="btns">
   <button id="print">طباعة / حفظ PDF</button>
   <button class="alt" id="refresh">تحديث المعاينة</button>
+  <button class="alt" id="clrEnd">مسح تاريخ النهاية</button>
   <div id="info"></div>
  </div>
- <div class="hint">للحفظ: اختر «حفظ كـ PDF» في نافذة الطباعة. في الطباعة على الوجهين اختر «القلب على الحافة القصيرة». اجعل الهوامش «بدون» والمقياس 100%. التاريخ الهجري تقريبي وقد يختلف بيوم.</div>
+ <div class="hint">عند تحديد تاريخ النهاية يُحسب العدد تلقائيًا من تاريخ البداية إلى تاريخ النهاية (شاملًا)، ويتعطّل حقل «العدد». في الأسبوعي تُضاف الأسابيع حتى الأسبوع الذي يحوي تاريخ النهاية. للحفظ: اختر «حفظ كـ PDF» في نافذة الطباعة. في الطباعة على الوجهين اختر «القلب على الحافة القصيرة». اجعل الهوامش «بدون» والمقياس 100%. التاريخ الهجري تقريبي وقد يختلف بيوم.</div>
 </div>
 <div id="out"></div>
 <script>
@@ -148,13 +151,16 @@ const $=id=>document.getElementById(id);
 const WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const MDZ=['جانفي','فيفري','مارس','أفريل','ماي','جوان','جويلية','أوت','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const MAR=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-let cover='';
+const MAXP=400; // أقصى عدد أيام/أسابيع عند استعمال تاريخ النهاية
+let cover='',endNote='';
 (function(){const t=new Date();$('sd').value=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')})();
 $('img').onchange=e=>{const f=e.target.files[0];if(!f){cover='';build();return}const r=new FileReader();r.onload=()=>{cover=r.result;build()};r.readAsDataURL(f)};
 function esc(s){return s.replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]))}
 function months(){return $('mn').value==='ar'?MAR:MDZ}
 function startDate(){const v=$('sd').value;const d=v?new Date(v+'T00:00:00'):new Date();d.setHours(0,0,0,0);return d}
+function endDate(){const v=$('ed').value;if(!v)return null;const d=new Date(v+'T00:00:00');d.setHours(0,0,0,0);return d}
 function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
+function diffDays(a,b){return Math.round((b-a)/864e5)}
 function hijri(d){if(!$('hij').checked)return '';try{return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'}).format(d)}catch(e){return ''}}
 function fmt(d){return `${d.getDate()} ${months()[d.getMonth()]} ${d.getFullYear()}`}
 function pn(n){return $('num').checked&&n?`<div class="pn">${n}</div>`:''}
@@ -194,18 +200,40 @@ function weekB(ws,n){
 function notesPage(n){return `<div class="page"><div class="pc">${notesBlock('ملاحظات')}${pn(n)}</div></div>`}
 
 function innerList(){
- const cnt=Math.max(1,Math.min(300,parseInt($('cnt').value)||1));
+ const sd=startDate(),ed=endDate();
+ let useEnd=false;endNote='';
+ if(ed){
+  if(ed<sd)endNote=' ⚠ تاريخ النهاية قبل تاريخ البداية، تم تجاهله.';
+  else useEnd=true;
+ }
+ $('cnt').disabled=useEnd;
+ let cnt=Math.max(1,Math.min(300,parseInt($('cnt').value)||1));
  const list=[];
  if($('kind').value==='week'){
-  const sd=startDate(),ws=+$('ws').value;
+  const ws=+$('ws').value;
   const first=addDays(sd,-((sd.getDay()-ws+7)%7));
+  if(useEnd){
+   cnt=Math.floor(diffDays(first,ed)/7)+1;
+   if(cnt>MAXP){cnt=MAXP;endNote=` ⚠ تم الاقتصار على ${MAXP} أسبوع.`}
+   $('cnt').value=cnt;
+  }
   for(let i=0;i<cnt;i++){const w=addDays(first,7*i);list.push(n=>weekA(w,n),n=>weekB(w,n))}
  }else{
   const sk=$('skip').value,skipSet=sk==='none'?[]:(sk==='5'?[5]:[5,6]);
-  let d=startDate(),k=0,guard=0;
-  while(k<cnt&&guard++<2000){
-   if(!skipSet.includes(d.getDay())){const dd=new Date(d);list.push(n=>dayPage(dd,n));k++}
-   d=addDays(d,1);
+  let d=sd,k=0,guard=0;
+  if(useEnd){
+   while(d<=ed&&k<MAXP&&guard++<3000){
+    if(!skipSet.includes(d.getDay())){const dd=new Date(d);list.push(n=>dayPage(dd,n));k++}
+    d=addDays(d,1);
+   }
+   if(d<=ed)endNote=` ⚠ تم الاقتصار على ${MAXP} يومًا.`;
+   if(!list.length){const dd=new Date(sd);list.push(n=>dayPage(dd,n));endNote=' ⚠ لا توجد أيام ضمن المجال بعد التخطّي، أُضيف يوم البداية.'}
+   $('cnt').value=list.length;
+  }else{
+   while(k<cnt&&guard++<2000){
+    if(!skipSet.includes(d.getDay())){const dd=new Date(d);list.push(n=>dayPage(dd,n));k++}
+    d=addDays(d,1);
+   }
   }
  }
  return list;
@@ -242,7 +270,7 @@ function build(){
  if(mode==='single'){
   $('pg').textContent=`@page{size:${PW}mm ${PH}mm;margin:0}`;
   pages.forEach(p=>html+=p.replace('class="page','class="page single'));
-  $('info').textContent=`${N} صفحة ${PN} (الغلاف والخلفية مشمولان).`;
+  $('info').textContent=`${N} صفحة ${PN} (الغلاف والخلفية مشمولان).`+endNote;
  }else{
   $('pg').textContent=`@page{size:${PW*2}mm ${PH}mm;margin:0}`;
   for(let i=0;i<N/4;i++){
@@ -250,11 +278,13 @@ function build(){
    const fb=rtl?[N-2-2*i,2*i+1]:[2*i+1,N-2-2*i];
    html+=`<div class="side">${pages[fa[0]]}${pages[fa[1]]}</div><div class="side">${pages[fb[0]]}${pages[fb[1]]}</div>`;
   }
-  $('info').textContent=`${N/4} ورقة ${SN} (${N/2} وجهًا). اطبعها على الوجهين ثم اطوِها من المنتصف.`+(N>total?` أُضيفت ${N-total} صفحة ملاحظات لإكمال مضاعف الأربعة.`:'');
+  $('info').textContent=`${N/4} ورقة ${SN} (${N/2} وجهًا). اطبعها على الوجهين ثم اطوِها من المنتصف.`+(N>total?` أُضيفت ${N-total} صفحة ملاحظات لإكمال مضاعف الأربعة.`:'')+endNote;
  }
  out.innerHTML=html;
 }
 document.querySelectorAll('#ui input:not([type=file]),#ui select').forEach(e=>e.addEventListener('input',build));
+$('ed').addEventListener('change',build);
+$('clrEnd').onclick=()=>{$('ed').value='';build()};
 $('refresh').onclick=build;
 $('print').onclick=()=>{build();setTimeout(()=>window.print(),150)};
 build();
